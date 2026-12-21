@@ -280,12 +280,10 @@ async function updateUsingDmlWithStruct(instanceId, databaseId, projectId) {
 
 async function writeUsingDml(instanceId, databaseId, projectId) {
   // [START spanner_dml_getting_started_insert]
-  // Inserts four Singers rows inside a read-write transaction using DML.
-  // Precondition: the Singers table must exist, and SingerId keys 12..15 must
-  // not already exist. `runTransactionAsync` re-runs the callback when Spanner
-  // aborts the transaction (ABORTED), so the callback can run more than once.
-  // Recovery: ALREADY_EXISTS (code 6) -> one or more SingerId keys exist;
-  // INVALID_ARGUMENT (code 3) -> create the Singers table first.
+  // Inserts Singers rows with one atomic DML statement. `runTransactionAsync`
+  // retries the callback on ABORTED and requires an explicit
+  // `transaction.commit()`. Throws ALREADY_EXISTS (code 6) if any row already
+  // exists; no rows are inserted.
 
   // Imports the Google Cloud client library
   const {Spanner} = require('@google-cloud/spanner');
@@ -330,13 +328,8 @@ async function writeUsingDml(instanceId, databaseId, projectId) {
 
 async function queryDataWithParameter(instanceId, databaseId, projectId) {
   // [START spanner_query_with_parameter]
-  // Queries Singers rows matching a bound `@lastName` parameter in a
-  // single-use read-only context.
-  // Precondition: the Singers table must exist. Binding `@lastName` via
-  // `params` prevents SQL injection and lets Spanner cache the query plan
-  // (also pass `types: {lastName: 'string'}` if the value could be `null`).
-  // Recovery: INVALID_ARGUMENT (code 3) -> verify that Singers exists and
-  // parameter types match column types.
+  // Parameter keys in `params` omit the `@` prefix (`lastName`, not
+  // `@lastName`). Pass `types` when a parameter value can be `null`.
 
   // Imports the Google Cloud client library
   const {Spanner} = require('@google-cloud/spanner');
@@ -387,13 +380,10 @@ async function queryDataWithParameter(instanceId, databaseId, projectId) {
 
 async function writeWithTransactionUsingDml(instanceId, databaseId, projectId) {
   // [START spanner_dml_getting_started_update]
-  // Transfers 200,000 of MarketingBudget from Album (2, 2) to Album (1, 1)
-  // atomically using parameterized DML inside a read-write transaction.
-  // Precondition: run `addColumn` and `updateData` first so MarketingBudget
-  // exists and Album (2, 2) has at least 200,000. `runTransactionAsync`
-  // retries automatically on ABORTED.
-  // Recovery: INVALID_ARGUMENT (code 3) -> add MarketingBudget first;
-  // insufficient budget or missing rows -> seed rows via insertData/updateData.
+  // Transfers MarketingBudget between two albums in one atomic DML transaction.
+  // Unlike mutations, DML changes are visible to later reads in the same
+  // transaction. `runTransactionAsync` retries on ABORTED, rolls back on thrown
+  // errors, and requires an explicit `transaction.commit()`.
 
   // Imports the Google Cloud client library
   const {Spanner} = require('@google-cloud/spanner');

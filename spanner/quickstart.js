@@ -23,13 +23,12 @@ const GRPC_NOT_FOUND = 5;
 /**
  * Executes a basic read-only `SELECT 1` query against a Cloud Spanner database.
  *
- * Precondition: `instanceId` and `databaseId` must exist in `projectId`, and
- * Application Default Credentials must grant `roles/spanner.databaseUser` (or
- * `roles/spanner.databaseReader`).
+ * In real applications, create one `Spanner` client and `Database` at startup,
+ * reuse them across requests, and close them on shutdown.
  *
- * @param {string} projectId Google Cloud project ID (e.g., 'example-project').
- * @param {string} instanceId Spanner instance ID (e.g., 'example-instance').
- * @param {string} databaseId Spanner database ID (e.g., 'example-database').
+ * @param {string} projectId Google Cloud project ID (for example, 'example-project').
+ * @param {string} instanceId Spanner instance ID (for example, 'example-instance').
+ * @param {string} databaseId Spanner database ID (for example, 'example-database').
  * @returns {Promise<void>} Resolves after printing rows and closing the client.
  */
 async function quickstart(projectId, instanceId, databaseId) {
@@ -51,7 +50,6 @@ async function quickstart(projectId, instanceId, databaseId) {
       console.log(`  Row details: ${JSON.stringify(row)}`);
     });
   } catch (err) {
-    // Recovery: NOT_FOUND (code 5) -> verify projectId, instanceId, databaseId.
     if (err.code === GRPC_NOT_FOUND) {
       console.error(
         `Resource not found. Verify that instance '${instanceId}' and ` +

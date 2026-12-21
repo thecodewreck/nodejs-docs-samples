@@ -19,12 +19,9 @@
 
 async function updateData(instanceId, databaseId, projectId) {
   // [START spanner_update_data]
-  // Updates MarketingBudget for Albums keys (1, 1) and (2, 2) using mutations.
-  // Precondition: the MarketingBudget column (see addColumn) and rows (1, 1)
-  // and (2, 2) must already exist in Albums.
-  // Recovery: NOT_FOUND (code 5) -> a target row or the MarketingBudget column
-  // is missing: insert the rows first (or use `albumsTable.upsert(...)`), or
-  // run addColumn.
+  // Atomically updates existing Albums rows using write-only mutations (no
+  // reads). Throws NOT_FOUND (code 5) if any target row is missing, leaving all
+  // rows unchanged; use `upsert` to insert or overwrite.
 
   // Imports the Google Cloud client library
   const {Spanner} = require('@google-cloud/spanner');
@@ -68,11 +65,9 @@ async function updateData(instanceId, databaseId, projectId) {
 
 async function insertData(instanceId, databaseId, projectId) {
   // [START spanner_insert_data]
-  // Inserts sample Singers and interleaved Albums rows using table mutations.
-  // Precondition: Singers and Albums tables must exist, and these primary keys
-  // must not already exist. Insert parent Singers rows before child Albums.
-  // Recovery: ALREADY_EXISTS (code 6) -> use `upsert(...)` to overwrite
-  // existing keys; NOT_FOUND (code 5) -> create the tables first.
+  // Inserts Singers and interleaved Albums rows in separate write-only mutation
+  // calls, so parent Singers rows must be inserted before child Albums. Throws
+  // ALREADY_EXISTS (code 6) if a key exists; use `upsert` to overwrite.
 
   // Imports the Google Cloud client library
   const {Spanner} = require('@google-cloud/spanner');
@@ -201,11 +196,8 @@ async function deleteData(instanceId, databaseId, projectId) {
 
 async function queryData(instanceId, databaseId, projectId) {
   // [START spanner_query_data]
-  // Queries SingerId, AlbumId, and AlbumTitle from all Albums rows in a
-  // single-use read-only context.
-  // Precondition: the Albums table must exist.
-  // Recovery: INVALID_ARGUMENT (code 3) or NOT_FOUND (code 5) -> verify that
-  // the database and Albums table exist.
+  // Queries Albums in a single-use read-only transaction (use `getSnapshot()`
+  // for multiple consistent reads). Without ORDER BY, row order is arbitrary.
 
   // Imports the Google Cloud client library
   const {Spanner} = require('@google-cloud/spanner');
@@ -252,11 +244,8 @@ async function queryData(instanceId, databaseId, projectId) {
 
 async function readData(instanceId, databaseId, projectId) {
   // [START spanner_read_data]
-  // Reads SingerId, AlbumId, and AlbumTitle from all Albums rows using the
-  // key-value Read API (`keySet: {all: true}`) without SQL parsing overhead.
-  // Precondition: the Albums table must exist.
-  // Recovery: NOT_FOUND (code 5) -> verify that the database and Albums table
-  // exist.
+  // Reads all Albums rows using the Read API. Key reads return rows in
+  // primary-key order (SingerId, then AlbumId).
 
   // Imports the Google Cloud client library
   const {Spanner} = require('@google-cloud/spanner');

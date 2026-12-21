@@ -18,12 +18,8 @@
 // creates a database using Database Admin Client
 async function createDatabase(instanceID, databaseID, projectID) {
   // [START spanner_create_database]
-  // Creates a GoogleSQL-dialect database with interleaved Singers and Albums
-  // tables.
-  // Precondition: instanceID must exist, and databaseID (2-30 lowercase chars
-  // matching [a-z][a-z0-9_\-]*[a-z0-9]) must not already exist.
-  // Recovery: ALREADY_EXISTS (code 6) -> reuse the database or choose a new ID;
-  // NOT_FOUND (code 5) -> verify projectID and instanceID.
+  // One operation creates the GoogleSQL database and its tables; if a statement
+  // in `extraStatements` fails, no database is created.
 
   /**
    * TODO(developer): Uncomment the following lines before running the sample.
@@ -86,11 +82,7 @@ async function createDatabase(instanceID, databaseID, projectID) {
 
 async function addColumn(instanceId, databaseId, projectId) {
   // [START spanner_add_column]
-  // Adds a nullable MarketingBudget INT64 column to the Albums table.
-  // Precondition: the Albums table must exist and must not already define
-  // MarketingBudget.
-  // Recovery: FAILED_PRECONDITION (code 9) -> MarketingBudget already exists;
-  // NOT_FOUND (code 5) -> create the Albums table first.
+  // Existing rows receive NULL for the new MarketingBudget column.
 
   /**
    * TODO(developer): Uncomment the following lines before running the sample.
@@ -137,11 +129,8 @@ async function addColumn(instanceId, databaseId, projectId) {
 
 async function queryDataWithNewColumn(instanceId, databaseId, projectId) {
   // [START spanner_query_data_with_new_column]
-  // Queries SingerId, AlbumId, and nullable MarketingBudget from all Albums
-  // rows in a single-use read-only context.
-  // Precondition: MarketingBudget must exist on Albums (run addColumn or
-  // `ALTER TABLE Albums ADD COLUMN MarketingBudget INT64` first).
-  // Recovery: INVALID_ARGUMENT (code 3) -> add the MarketingBudget column first.
+  // Requires the nullable MarketingBudget column on Albums. Without ORDER BY,
+  // row order is arbitrary.
 
   // Imports the Google Cloud client library
   const {Spanner} = require('@google-cloud/spanner');

@@ -24,11 +24,8 @@ function main(
   projectId = 'my-project-id'
 ) {
   // [START spanner_read_data_with_index]
-  // Reads AlbumId and AlbumTitle in AlbumTitle order using the
-  // AlbumsByAlbumTitle secondary index.
-  // Precondition: the AlbumsByAlbumTitle index must exist on Albums (run
-  // `index-create.js` first).
-  // Recovery: NOT_FOUND (code 5) -> create the AlbumsByAlbumTitle index first.
+  // Index reads can only return index-key, primary-key, or STORING columns, and
+  // return rows in index-key order (AlbumTitle).
 
   /**
    * TODO(developer): Uncomment these variables before running the sample.

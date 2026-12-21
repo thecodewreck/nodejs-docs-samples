@@ -24,13 +24,8 @@ function main(
   projectId = 'my-project-id'
 ) {
   // [START spanner_create_storing_index]
-  // Creates the AlbumsByAlbumTitle2 secondary index with `STORING
-  // (MarketingBudget)` so index reads can return MarketingBudget without a
-  // base-table join.
-  // Precondition: Albums and its MarketingBudget column must exist, and
-  // AlbumsByAlbumTitle2 must not already exist.
-  // Recovery: FAILED_PRECONDITION (code 9) or INVALID_ARGUMENT (code 3) ->
-  // ensure MarketingBudget exists and AlbumsByAlbumTitle2 does not.
+  // Creates a storing index so Read API index reads can return MarketingBudget
+  // (the Read API cannot read non-stored columns through an index).
 
   /**
    * TODO(developer): Uncomment these variables before running the sample.

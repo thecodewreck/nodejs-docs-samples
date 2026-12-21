@@ -24,12 +24,9 @@ async function main(
   projectId = 'my-project-id'
 ) {
   // [START spanner_read_data_with_storing_index]
-  // Reads AlbumId, AlbumTitle, and MarketingBudget directly from the
-  // AlbumsByAlbumTitle2 storing index without joining the base Albums table.
-  // Precondition: the AlbumsByAlbumTitle2 index with `STORING
-  // (MarketingBudget)` must exist (run `index-create-storing.js` first).
-  // Recovery: NOT_FOUND (code 5) -> create the AlbumsByAlbumTitle2 storing
-  // index first.
+  // Because the Read API never reads back from the base table on an index read,
+  // storing MarketingBudget in the index is required. Rows return in index-key
+  // order (AlbumTitle).
 
   /**
    * TODO(developer): Uncomment these variables before running the sample.

@@ -16,12 +16,9 @@
 
 async function readOnlyTransaction(instanceId, databaseId, projectId) {
   // [START spanner_read_only_transaction]
-  // Executes a SQL query and a key-value read against Albums at a single
-  // consistent snapshot timestamp using `database.getSnapshot()`.
-  // Precondition: the Albums table must exist. Always call `transaction.end()`
-  // when done with a multi-use snapshot and `await database.close()` on exit.
-  // Recovery: NOT_FOUND (code 5) -> verify that the database exists;
-  // INVALID_ARGUMENT (code 3) -> create the Albums table first.
+  // Runs a query and a read at one consistent snapshot timestamp. Without
+  // ORDER BY, query order is arbitrary; `read` returns primary-key order.
+  // Always call `transaction.end()` when done with a multi-use snapshot.
 
   // Imports the Google Cloud client library
   const {Spanner} = require('@google-cloud/spanner');
