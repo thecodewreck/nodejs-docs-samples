@@ -43,8 +43,8 @@ async function updateData(instanceId, databaseId, projectId) {
   const database = instance.database(databaseId);
 
   // Update rows in the Albums table.
-  // Note: Cloud Spanner interprets Node.js numbers as FLOAT64, so pass INT64
-  // values as strings.
+  // Note: Pass INT64 mutation values as strings because JavaScript numbers
+  // can't exactly represent every INT64 value.
   const albumsTable = database.table('Albums');
 
   try {
@@ -93,8 +93,8 @@ async function insertData(instanceId, databaseId, projectId) {
   const albumsTable = database.table('Albums');
 
   // Inserts rows into the Singers and Albums tables.
-  // Note: Cloud Spanner interprets Node.js numbers as FLOAT64, so pass INT64
-  // values as strings.
+  // Note: Pass INT64 mutation values as strings because JavaScript numbers
+  // can't exactly represent every INT64 value.
   try {
     await singersTable.insert([
       {SingerId: '1', FirstName: 'Marc', LastName: 'Richards'},
